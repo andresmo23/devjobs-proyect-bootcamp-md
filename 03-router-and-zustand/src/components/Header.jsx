@@ -1,11 +1,34 @@
 import { NavLink } from "react-router";
 import { Link } from "./Link.jsx";
+import { useAuthStore } from "../store/authStore.js";
+import { useFavoritesStore } from "../store/favoritesStore.js";
+
+const HeaderUserButton = () => {
+  const { isLoggedIn, login, logout } = useAuthStore();
+  const { clearFavorites } = useFavoritesStore();
+
+  const handleLogout = () => {
+    logout();
+    clearFavorites();
+  };
+
+  return isLoggedIn ? (
+    <button onClick={handleLogout}>Cerrar sesión</button>
+  ) : (
+    <button onClick={login}>Iniciar sesión</button>
+  );
+};
 
 const Header = () => {
+  const { isLoggedIn } = useAuthStore();
+  const { countFavorites } = useFavoritesStore();
+
+  const numberOfFavorites = countFavorites();
+
   return (
     <header>
       <Link href="/" style={{ textDecoration: "none" }}>
-        <h1 style={{ color: "#fff" }}>
+        <h1 style={{ color: "white" }}>
           <svg
             fill="none"
             stroke="currentColor"
@@ -23,13 +46,17 @@ const Header = () => {
       </Link>
 
       <nav>
-        <NavLink to="/">Inicio</NavLink>
-        <NavLink to="/search" className={({ isActive }) => (isActive ? "nav-link-active" : "")}>
+        <NavLink className={({ isActive }) => (isActive ? "nav-link-active" : "")} to="/search">
           Empleos
         </NavLink>
-        <NavLink to="">Empresas</NavLink>
-        <NavLink to="">Salarios</NavLink>
+        {isLoggedIn && (
+          <NavLink className={({ isActive }) => (isActive ? "nav-link-active" : "")} to="/profile">
+            Profile ❤️ {numberOfFavorites}
+          </NavLink>
+        )}
       </nav>
+
+      <HeaderUserButton />
     </header>
   );
 };
